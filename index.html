@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DataPackager Config Editor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#cc785c',
+                        'primary-active': '#a9583e',
+                        'primary-disabled': '#e6dfd8',
+                        ink: '#141413',
+                        body: '#3d3d3a',
+                        'body-strong': '#252523',
+                        muted: '#6c6a64',
+                        'muted-soft': '#8e8b82',
+                        hairline: '#e6dfd8',
+                        'hairline-soft': '#ebe6df',
+                        canvas: '#faf9f5',
+                        'surface-soft': '#f5f0e8',
+                        'surface-card': '#efe9de',
+                        'surface-cream-strong': '#e8e0d2',
+                        'surface-dark': '#181715',
+                        'surface-dark-elevated': '#252320',
+                        'surface-dark-soft': '#1f1e1b',
+                        'on-primary': '#ffffff',
+                        'on-dark': '#faf9f5',
+                        'on-dark-soft': '#a09d96',
+                        'accent-teal': '#5db8a6',
+                        'accent-amber': '#e8a55a',
+                        success: '#5db872',
+                        warning: '#d4a017',
+                        error: '#c64545',
+                    },
+                    fontFamily: {
+                        serif: ['Cormorant Garamond', 'Georgia', 'serif'],
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    spacing: {
+                        xxs: '4px',
+                        xs: '8px',
+                        sm: '12px',
+                        md: '16px',
+                        lg: '24px',
+                        xl: '32px',
+                        xxl: '48px',
+                        section: '96px',
+                    },
+                    borderRadius: {
+                        xs: '4px',
+                        sm: '6px',
+                        md: '8px',
+                        lg: '12px',
+                        xl: '16px',
+                        pill: '9999px',
+                        full: '9999px',
+                    },
+                    boxShadow: {
+                        subtle: '0 1px 3px rgba(20,20,19,0.08)',
+                    }
+                },
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-canvas min-h-screen">
+    <header class="bg-canvas border-b border-hairline sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-lg py-md flex items-center justify-between">
+            <div class="flex items-center gap-md">
+                <div class="w-10 h-10 bg-primary rounded-md flex items-center justify-center">
+                    <span class="text-on-primary font-serif text-xl">D</span>
+                </div>
+                <div>
+                    <h1 class="font-serif text-xl text-ink tracking-tight">DataPackager</h1>
+                    <p class="text-xs text-muted">Config Editor</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-sm">
+                <button id="btn-import" class="btn-secondary flex items-center gap-xs">
+                    <i data-lucide="upload" class="w-4 h-4"></i>
+                    导入配置
+                </button>
+                <input type="file" id="file-import" accept=".json" class="hidden">
+                <button id="btn-reset" class="btn-secondary flex items-center gap-xs">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    重置
+                </button>
+                <button id="btn-save" class="btn-primary flex items-center gap-xs">
+                    <i data-lucide="save" class="w-4 h-4"></i>
+                    保存配置
+                </button>
+                <button id="btn-run" class="btn-primary flex items-center gap-xs bg-accent-teal hover:bg-teal-600">
+                    <i data-lucide="play" class="w-4 h-4"></i>
+                    运行脚本
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-lg py-xl">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-xl">
+            <div class="space-y-xl">
+                <section class="surface-card rounded-lg p-xl">
+                    <div class="flex items-center justify-between mb-lg">
+                        <h2 class="font-serif text-xl text-ink">全局配置</h2>
+                        <span class="badge-pill">Global</span>
+                    </div>
+                    
+                    <div class="space-y-lg">
+                        <div class="flex items-center justify-between p-md bg-canvas rounded-md">
+                            <div class="flex items-center gap-md">
+                                <i data-lucide="eye" class="w-5 h-5 text-muted"></i>
+                                <span class="text-body-strong">模拟运行模式</span>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="dryRun">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-md">
+                            <div class="flex items-center justify-between p-md bg-canvas rounded-md">
+                                <div class="flex items-center gap-md">
+                                    <i data-lucide="rotate-ccw" class="w-5 h-5 text-muted"></i>
+                                    <span class="text-body-strong">错误回滚</span>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="rollbackOnError">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div class="flex items-center justify-between p-md bg-canvas rounded-md">
+                                <div class="flex items-center gap-md">
+                                    <i data-lucide="skip-forward" class="w-5 h-5 text-muted"></i>
+                                    <span class="text-body-strong">跳过已存在</span>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="skipIfExists">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="space-y-sm">
+                            <label class="text-body-strong flex items-center gap-xs">
+                                <i data-lucide="folder-search" class="w-4 h-4 text-muted"></i>
+                                Online 文件夹匹配模式
+                            </label>
+                            <input type="text" id="onlineFolderPattern" class="text-input w-full" placeholder="如：*-Online">
+                        </div>
+
+                        <div class="space-y-sm">
+                            <label class="text-body-strong flex items-center gap-xs">
+                                <i data-lucide="list-checks" class="w-4 h-4 text-muted"></i>
+                                Online 文件数量策略
+                            </label>
+                            <select id="onlineCountPolicy" class="text-input w-full">
+                                <option value="exact">exact - 数量必须一致</option>
+                                <option value="atLeast">atLeast - 数量大于等于</option>
+                                <option value="allowMissing">allowMissing - 允许缺失（输出警告）</option>
+                            </select>
+                        </div>
+
+                        <div class="space-y-sm">
+                            <label class="text-body-strong flex items-center gap-xs">
+                                <i data-lucide="package-search" class="w-4 h-4 text-muted"></i>
+                                期望附件数量
+                            </label>
+                            <input type="number" id="expectedAttachmentCount" class="text-input w-full" min="0" placeholder="如：2">
+                        </div>
+
+                        <div class="space-y-sm">
+                            <label class="text-body-strong flex items-center gap-xs">
+                                <i data-lucide="paperclip" class="w-4 h-4 text-muted"></i>
+                                附件类型
+                            </label>
+                            <div id="attachment-list" class="flex flex-wrap gap-sm">
+                                <div class="attachment-item flex items-center gap-xs bg-canvas rounded-md px-md py-sm border border-hairline">
+                                    <span class="text-body">.zip</span>
+                                    <button class="remove-attachment text-muted hover:text-error" onclick="removeAttachment(this)">
+                                        <i data-lucide="x" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                                <div class="attachment-item flex items-center gap-xs bg-canvas rounded-md px-md py-sm border border-hairline">
+                                    <span class="text-body">.gz</span>
+                                    <button class="remove-attachment text-muted hover:text-error" onclick="removeAttachment(this)">
+                                        <i data-lucide="x" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="flex gap-sm">
+                                <input type="text" id="new-attachment" placeholder="输入扩展名，如 .csv" class="flex-1 text-input">
+                                <button id="btn-add-attachment" class="btn-secondary px-md">
+                                    <i data-lucide="plus" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="space-y-sm">
+                            <label class="text-body-strong flex items-center gap-xs">
+                                <i data-lucide="package" class="w-4 h-4 text-muted"></i>
+                                压缩设置
+                            </label>
+                            <div class="grid grid-cols-2 gap-md">
+                                <div class="flex items-center justify-between p-md bg-canvas rounded-md">
+                                    <span class="text-body">启用压缩</span>
+                                    <label class="switch">
+                                        <input type="checkbox" id="compress-enabled" checked>
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                                <div class="flex items-center justify-between p-md bg-canvas rounded-md">
+                                    <span class="text-body">排除自身</span>
+                                    <label class="switch">
+                                        <input type="checkbox" id="compress-exclude" checked>
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="surface-card rounded-lg p-xl">
+                    <div class="flex items-center justify-between mb-lg">
+                        <h2 class="font-serif text-xl text-ink">分组管理</h2>
+                        <button id="btn-add-group" class="btn-secondary flex items-center gap-xs">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            添加分组
+                        </button>
+                    </div>
+                    
+                    <div id="group-list" class="space-y-lg">
+                    </div>
+                </section>
+            </div>
+
+            <div class="space-y-xl">
+                <section class="surface-dark rounded-lg p-lg">
+                    <div class="flex items-center justify-between mb-lg">
+                        <h2 class="font-serif text-xl text-on-dark">JSON 预览</h2>
+                        <div class="flex items-center gap-sm">
+                            <button id="btn-copy" class="btn-secondary-on-dark text-xs flex items-center gap-xs">
+                                <i data-lucide="copy" class="w-4 h-4"></i>
+                                复制
+                            </button>
+                            <button id="btn-download" class="btn-secondary-on-dark text-xs flex items-center gap-xs">
+                                <i data-lucide="download" class="w-4 h-4"></i>
+                                下载
+                            </button>
+                        </div>
+                    </div>
+                    <pre id="json-preview" class="text-on-dark-soft font-mono text-sm overflow-x-auto max-h-[600px] overflow-y-auto whitespace-pre-wrap"></pre>
+                </section>
+
+                <section class="surface-card rounded-lg p-xl">
+                    <h2 class="font-serif text-xl text-ink mb-lg">运行日志</h2>
+                    <div id="log-output" class="bg-surface-dark rounded-lg p-md text-on-dark-soft font-mono text-sm min-h-[200px] max-h-[300px] overflow-y-auto">
+                        <span class="text-muted-soft">等待操作...</span>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <div id="group-modal" class="modal hidden">
+        <div class="modal-content surface-card rounded-xl p-xl max-w-lg mx-auto">
+            <div class="flex items-center justify-between mb-lg">
+                <h3 class="font-serif text-xl text-ink">编辑分组</h3>
+                <button class="close-modal text-muted hover:text-ink">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="group-form" class="space-y-lg">
+                <input type="hidden" id="group-id">
+                <div>
+                    <label class="text-body-strong block mb-sm">分组名称</label>
+                    <input type="text" id="group-name" class="text-input w-full" placeholder="如：正场景">
+                </div>
+                <div>
+                    <label class="text-body-strong block mb-sm">数据源目录关键词</label>
+                    <input type="text" id="group-data-keyword" class="text-input w-full" placeholder="如：正场景数据">
+                </div>
+                <div>
+                    <label class="text-body-strong block mb-sm">目标目录关键词</label>
+                    <input type="text" id="group-target-keyword" class="text-input w-full" placeholder="如：检测正场景">
+                </div>
+                <div class="flex gap-sm pt-md">
+                    <button type="button" class="btn-secondary flex-1">取消</button>
+                    <button type="submit" class="btn-primary flex-1">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

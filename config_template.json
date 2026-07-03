@@ -1,0 +1,18 @@
+{
+  "configVersion": "2.0",
+  "dryRun": false,
+  "rollbackOnError": true,
+  "skipIfExists": false,
+  "onlineFolderPattern": "*-Online",
+  "onlineCountPolicy": "exact",
+  "expectedAttachmentCount": 2,
+  "attachments": [
+    ".zip",
+    ".gz"
+  ],
+  "compress": {
+    "enabled": true,
+    "excludeSelfZip": true
+  },
+  "groups": []
+}
